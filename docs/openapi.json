@@ -1,0 +1,1097 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "企微桥 WeComBridge API",
+  "description": "企业微信 iPad 协议接入 API——扫码登录、收消息、发消息、会话/联系人管理。",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/api/accounts": {
+   "get": {
+    "tags": [
+     "账号"
+    ],
+    "summary": "号列表（档案 + 引擎在线态）",
+    "operationId": "list_accounts_api_accounts_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/overview": {
+   "get": {
+    "tags": [
+     "状态"
+    ],
+    "summary": "所有号汇总（vid/企业/登录人/在线态/未读数/游标，三栏 UI 左栏用）",
+    "operationId": "overview_api_overview_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/state": {
+   "get": {
+    "tags": [
+     "站点用户"
+    ],
+    "summary": "登录状态：用户数 + 当前用户名（免鉴权，页面据此引导登录/建首个用户）",
+    "operationId": "auth_state_api_auth_state_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/login": {
+   "post": {
+    "tags": [
+     "站点用户"
+    ],
+    "summary": "用户名密码登录，成功种 HttpOnly cookie（7 天）",
+    "operationId": "auth_login_api_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/logout": {
+   "post": {
+    "tags": [
+     "站点用户"
+    ],
+    "summary": "退出登录（清 cookie）",
+    "operationId": "auth_logout_api_auth_logout_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/users": {
+   "get": {
+    "tags": [
+     "站点用户"
+    ],
+    "summary": "用户列表",
+    "operationId": "users_list_api_users_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "站点用户"
+    ],
+    "summary": "创建用户（无用户时免鉴权建首个；有用户后需登录）",
+    "operationId": "users_create_api_users_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/users/{username}": {
+   "delete": {
+    "tags": [
+     "站点用户"
+    ],
+    "summary": "删除用户（最后一个用户不可删）",
+    "operationId": "users_delete_api_users__username__delete",
+    "parameters": [
+     {
+      "name": "username",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Username"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/users/{username}/password": {
+   "post": {
+    "tags": [
+     "站点用户"
+    ],
+    "summary": "重置用户密码（无分级，登录用户可改任意用户）",
+    "operationId": "users_set_password_api_users__username__password_post",
+    "parameters": [
+     {
+      "name": "username",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Username"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasswordReq"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/login/start": {
+   "post": {
+    "tags": [
+     "登录"
+    ],
+    "summary": "取新二维码并启动后台轮询落链建号；body 可带 vid=重登的老号，复用其设备 id 免新设备验证",
+    "operationId": "login_start_api_accounts_login_start_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "type": "object",
+        "title": "Body"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/login/status": {
+   "get": {
+    "tags": [
+     "登录"
+    ],
+    "summary": "扫码登录状态机 + 落链 pipeline（API key 豁免）",
+    "operationId": "login_status_api_accounts_login_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/login/qr.jpg": {
+   "get": {
+    "tags": [
+     "登录"
+    ],
+    "summary": "当前登录二维码 JPEG（API key 豁免）",
+    "operationId": "login_qr_api_accounts_login_qr_jpg_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/login/verify": {
+   "post": {
+    "tags": [
+     "登录"
+    ],
+    "summary": "新设备验证码提交",
+    "operationId": "login_verify_api_accounts_login_verify_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VerifyReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{vid}/conversations": {
+   "get": {
+    "tags": [
+     "会话"
+    ],
+    "summary": "会话列表（含群/单聊 conv_type、名字、最后消息、readonly 不可回复）",
+    "operationId": "conversations_api_accounts__vid__conversations_get",
+    "parameters": [
+     {
+      "name": "vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Vid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{vid}/groups/{group_vid}": {
+   "get": {
+    "tags": [
+     "会话"
+    ],
+    "summary": "群信息（群名/群主 vid/建群 ts/room_key/成员数）",
+    "operationId": "group_info_api_accounts__vid__groups__group_vid__get",
+    "parameters": [
+     {
+      "name": "vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Vid"
+      }
+     },
+     {
+      "name": "group_vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group Vid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{vid}/groups/{group_vid}/members": {
+   "get": {
+    "tags": [
+     "会话"
+    ],
+    "summary": "群成员列表（member_vid+名字+入群 ts/邀请人；发消息 @提及取这里的 member_vid 和 name 填 at 参数，外部成员为 7881… 段 id）",
+    "operationId": "group_members_api_accounts__vid__groups__group_vid__members_get",
+    "parameters": [
+     {
+      "name": "vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Vid"
+      }
+     },
+     {
+      "name": "group_vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Group Vid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{vid}/contacts": {
+   "get": {
+    "tags": [
+     "联系人"
+    ],
+    "summary": "联系人列表（vid+名字+手机/邮箱/部门，供前端选人发起会话）",
+    "operationId": "contacts_api_accounts__vid__contacts_get",
+    "parameters": [
+     {
+      "name": "vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Vid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{vid}/contacts/sync": {
+   "post": {
+    "tags": [
+     "联系人"
+    ],
+    "summary": "全量拉取联系人：4004 部门树展开 + 4006 逐个详情（请求间 sleep，单发不重试，失败即停，test_log §37）",
+    "operationId": "contacts_sync_api_accounts__vid__contacts_sync_post",
+    "parameters": [
+     {
+      "name": "vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Vid"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ContactsSyncReq"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{vid}/messages": {
+   "get": {
+    "tags": [
+     "消息"
+    ],
+    "summary": "历史消息（peer_vid 指定会话，after_id 增量）；响应带 account 账号当前状态（在线/STANDBY/需重扫），调用方收消息同时感知掉线",
+    "operationId": "messages_api_accounts__vid__messages_get",
+    "parameters": [
+     {
+      "name": "vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Vid"
+      }
+     },
+     {
+      "name": "peer_vid",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "title": "Peer Vid"
+      }
+     },
+     {
+      "name": "after_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 0,
+       "title": "After Id"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 200,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{vid}/media/{msgid}": {
+   "get": {
+    "tags": [
+     "消息"
+    ],
+    "summary": "媒体消息内容：图片 JPEG / 语音自动转 audio/wav / 视频 mp4（thumb=1 取缩略图；未就绪 409 带 state，§99/§104/§108）",
+    "operationId": "message_media_api_accounts__vid__media__msgid__get",
+    "parameters": [
+     {
+      "name": "vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Vid"
+      }
+     },
+     {
+      "name": "msgid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Msgid"
+      }
+     },
+     {
+      "name": "thumb",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 0,
+       "title": "Thumb"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{vid}/chist/{msgid}/{idx}": {
+   "get": {
+    "tags": [
+     "消息"
+    ],
+    "summary": "转发聊天记录条目缩略图（消息体 chathistory 中媒体/链接条目按 idx 取图，§107.3；源数据无图或未下载 404）",
+    "operationId": "chist_thumb_api_accounts__vid__chist__msgid___idx__get",
+    "parameters": [
+     {
+      "name": "vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Vid"
+      }
+     },
+     {
+      "name": "msgid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Msgid"
+      }
+     },
+     {
+      "name": "idx",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Idx"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{vid}/send": {
+   "post": {
+    "tags": [
+     "消息"
+    ],
+    "summary": "发送文本（群可带 at=[['成员id','显示名']] @提及；quote_msgid=被引用消息 msgid 引用发送；无历史会话也能发起：本地回显 + 自动建新会话，群/单聊自动适配）",
+    "operationId": "send_api_accounts__vid__send_post",
+    "parameters": [
+     {
+      "name": "vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Vid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SendReq"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{vid}/logout": {
+   "post": {
+    "tags": [
+     "登录"
+    ],
+    "summary": "本地登出：断连 + 清凭据 + 状态复位，需重新扫码",
+    "operationId": "logout_api_accounts__vid__logout_post",
+    "parameters": [
+     {
+      "name": "vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Vid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{vid}": {
+   "delete": {
+    "tags": [
+     "账号"
+    ],
+    "summary": "删号：断连 + 清凭据 + 删除该号全部数据（消息/会话/联系人）",
+    "operationId": "delete_account_api_accounts__vid__delete",
+    "parameters": [
+     {
+      "name": "vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Vid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "ContactsSyncReq": {
+    "properties": {
+     "root_path": {
+      "type": "string",
+      "title": "Root Path"
+     },
+     "sleep_sec": {
+      "type": "number",
+      "title": "Sleep Sec",
+      "default": 3.0
+     }
+    },
+    "type": "object",
+    "title": "ContactsSyncReq"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "LoginReq": {
+    "properties": {
+     "username": {
+      "type": "string",
+      "title": "Username"
+     },
+     "password": {
+      "type": "string",
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "username",
+     "password"
+    ],
+    "title": "LoginReq"
+   },
+   "PasswordReq": {
+    "properties": {
+     "password": {
+      "type": "string",
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "password"
+    ],
+    "title": "PasswordReq"
+   },
+   "SendReq": {
+    "properties": {
+     "peer_vid": {
+      "type": "string",
+      "title": "Peer Vid"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "conv_type": {
+      "type": "integer",
+      "title": "Conv Type"
+     },
+     "at": {
+      "items": {},
+      "type": "array",
+      "title": "At"
+     },
+     "quote_msgid": {
+      "type": "integer",
+      "title": "Quote Msgid"
+     }
+    },
+    "type": "object",
+    "required": [
+     "peer_vid",
+     "text"
+    ],
+    "title": "SendReq"
+   },
+   "UserReq": {
+    "properties": {
+     "username": {
+      "type": "string",
+      "title": "Username"
+     },
+     "password": {
+      "type": "string",
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "username",
+     "password"
+    ],
+    "title": "UserReq"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "VerifyReq": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code"
+    ],
+    "title": "VerifyReq"
+   }
+  }
+ },
+ "servers": []
+}
