@@ -2,6 +2,7 @@
 
 [![官网](https://img.shields.io/badge/%E5%AE%98%E7%BD%91-wecombridge.com-07c160)](https://wecombridge.com)
 [![API 文档](https://img.shields.io/badge/API-%E5%9C%A8%E7%BA%BF%E6%96%87%E6%A1%A3-07c160)](https://wecombridge.com/api/)
+[![免费试用](https://img.shields.io/badge/%E5%85%8D%E8%B4%B9%E8%AF%95%E7%94%A8-%E7%94%B3%E8%AF%B7-07c160)](https://wecombridge.com/#apply)
 
 企业微信接入 API 的客户端 SDK 与调用示例。基于**企微桥**服务端，提供扫码登录、消息收发、会话与联系人管理的完整 REST 接口，支持**私有化部署**与**多账号并发**。
 
