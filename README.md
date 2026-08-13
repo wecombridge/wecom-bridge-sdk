@@ -89,6 +89,7 @@ print(resp.json())
 ## 📞 联系与合作
 
 - 官网：https://wecombridge.com
+- GitHub：https://github.com/wecombridge/wecom-bridge-sdk
 - 邮箱：contact@wecombridge.com
 - 免费试用：在官网填写表单申请，开箱即用
 
