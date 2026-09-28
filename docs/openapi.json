@@ -3,8 +3,9 @@
  "info": {
   "title": "企微桥 WeComBridge API",
   "description": "企业微信 iPad 协议接入 API——扫码登录、收消息、发消息、会话/联系人管理。",
-  "version": "0.1.0"
+  "version": "0.2.0"
  },
+ "servers": [],
  "paths": {
   "/api/accounts": {
    "get": {
@@ -272,7 +273,7 @@
     "tags": [
      "登录"
     ],
-    "summary": "取新二维码并启动后台轮询落链建号；body 可带 vid=重登的老号，复用其设备 id 免新设备验证",
+    "summary": "取新二维码并启动后台轮询落链建号；body 可带 vid=重登的老号，复用其设备 id 免新设备验证；proxy_url=本轮扫码显式指定号级代理（先测后用，落链后持久化为该号代理）；force=true 放弃进行中的会话重新取码",
     "operationId": "login_start_api_accounts_login_start_post",
     "requestBody": {
      "content": {
@@ -350,7 +351,7 @@
     "tags": [
      "登录"
     ],
-    "summary": "新设备验证码提交",
+    "summary": "新设备验证码提交（单发不自动重试）",
     "operationId": "login_verify_api_accounts_login_verify_post",
     "requestBody": {
      "content": {
@@ -567,7 +568,7 @@
     "tags": [
      "联系人"
     ],
-    "summary": "全量拉取联系人：4004 部门树展开 + 4006 逐个详情（请求间 sleep，单发不重试，失败即停，test_log §37）",
+    "summary": "全量拉取联系人：4004 部门树展开 + 4006 逐个详情（请求间 sleep，单发不重试，失败即停，协议验证）",
     "operationId": "contacts_sync_api_accounts__vid__contacts_sync_post",
     "parameters": [
      {
@@ -685,7 +686,7 @@
     "tags": [
      "消息"
     ],
-    "summary": "媒体消息内容：图片 JPEG / 语音自动转 audio/wav / 视频 mp4（thumb=1 取缩略图；未就绪 409 带 state，§99/§104/§108）",
+    "summary": "媒体消息内容：图片 JPEG / 语音自动转 audio/wav / 视频 mp4（thumb=1 取缩略图；未就绪 409 带 state，协议验证）",
     "operationId": "message_media_api_accounts__vid__media__msgid__get",
     "parameters": [
      {
@@ -744,7 +745,7 @@
     "tags": [
      "消息"
     ],
-    "summary": "转发聊天记录条目缩略图（消息体 chathistory 中媒体/链接条目按 idx 取图，§107.3；源数据无图或未下载 404）",
+    "summary": "转发聊天记录条目缩略图（消息体 chathistory 中媒体/链接条目按 idx 取图，协议验证；源数据无图或未下载 404）",
     "operationId": "chist_thumb_api_accounts__vid__chist__msgid___idx__get",
     "parameters": [
      {
@@ -821,6 +822,205 @@
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/SendReq"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{vid}/outbox/{oid}": {
+   "get": {
+    "tags": [
+     "消息"
+    ],
+    "summary": "发送结果查询（按 send 返回的 outbox_id 查状态：pending/sending/sent/failed；sent 带 server_msgid，failed 带 error 失败原因，协议验证）",
+    "operationId": "outbox_status_api_accounts__vid__outbox__oid__get",
+    "parameters": [
+     {
+      "name": "vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Vid"
+      }
+     },
+     {
+      "name": "oid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Oid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{vid}/send_image": {
+   "post": {
+    "tags": [
+     "消息"
+    ],
+    "summary": "发送图片（image_b64 或 image_hex，任意常见格式含 HEIC，入参 ≤20MB；服务端统一转码压缩为 ≤2MB JPEG 后发送，对齐设备客户端行为；CDN 上传 → 图片帧后台异步完成；本地回显 + 自动建新会话同 /send；touser 可显式指定（会话 id，缺省对端 vid 占位）",
+    "operationId": "send_image_api_accounts__vid__send_image_post",
+    "parameters": [
+     {
+      "name": "vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Vid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SendImageReq"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{vid}/send_miniapp": {
+   "post": {
+    "tags": [
+     "消息"
+    ],
+    "summary": "发送小程序卡片（卡片消息；gh_id/appid/page_path/title 必填；封面七字段 cover_url/cover_ticket/cover_aeskey/cover_md5/cover_size/cover_w/cover_h 要么全有要么全无——全无则省略封面字段，设备总带封面，无封面服务器表现未验证；v1 封面直接用来源卡片原字段不重传，秒传可后补）",
+    "operationId": "send_miniapp_api_accounts__vid__send_miniapp_post",
+    "parameters": [
+     {
+      "name": "vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Vid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SendMiniappReq"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/accounts/{vid}/send_voice": {
+   "post": {
+    "tags": [
+     "消息"
+    ],
+    "summary": "发送语音（voice_b64 或 voice_hex，仅 PCM wav：单声道 16bit、采样率 8k-48k，内部自动转码 silk（≤2MB）；CDN 上传 → 语音帧后台异步完成；帧结构经协议发送样本对照验证；本地回显 + 自动建新会话同 /send",
+    "operationId": "send_voice_api_accounts__vid__send_voice_post",
+    "parameters": [
+     {
+      "name": "vid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Vid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SendVoiceReq"
        }
       }
      }
@@ -989,28 +1189,128 @@
     ],
     "title": "PasswordReq"
    },
-   "SendReq": {
+   "SendImageReq": {
     "properties": {
      "peer_vid": {
       "type": "string",
       "title": "Peer Vid"
      },
-     "text": {
+     "image_b64": {
       "type": "string",
-      "title": "Text"
+      "title": "Image B64"
+     },
+     "image_hex": {
+      "type": "string",
+      "title": "Image Hex"
      },
      "conv_type": {
       "type": "integer",
       "title": "Conv Type"
      },
+     "touser": {
+      "type": "string",
+      "title": "Touser"
+     }
+    },
+    "type": "object",
+    "required": [
+     "peer_vid"
+    ],
+    "title": "SendImageReq"
+   },
+   "SendMiniappReq": {
+    "properties": {
+     "peer_vid": {
+      "type": "string",
+      "title": "Peer Vid"
+     },
+     "gh_id": {
+      "type": "string",
+      "title": "Gh Id"
+     },
+     "appid": {
+      "type": "string",
+      "title": "Appid"
+     },
+     "page_path": {
+      "type": "string",
+      "title": "Page Path"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name",
+      "default": ""
+     },
+     "conv_type": {
+      "type": "integer",
+      "title": "Conv Type"
+     },
+     "cover_url": {
+      "type": "string",
+      "title": "Cover Url"
+     },
+     "cover_ticket": {
+      "type": "string",
+      "title": "Cover Ticket"
+     },
+     "cover_aeskey": {
+      "type": "string",
+      "title": "Cover Aeskey"
+     },
+     "cover_md5": {
+      "type": "string",
+      "title": "Cover Md5"
+     },
+     "cover_size": {
+      "type": "integer",
+      "title": "Cover Size"
+     },
+     "cover_w": {
+      "type": "integer",
+      "title": "Cover W"
+     },
+     "cover_h": {
+      "type": "integer",
+      "title": "Cover H"
+     }
+    },
+    "type": "object",
+    "required": [
+     "peer_vid"
+    ],
+    "title": "SendMiniappReq"
+   },
+   "SendReq": {
+    "properties": {
+     "peer_vid": {
+      "type": "string",
+      "title": "Peer Vid",
+      "description": "会话 id：回复=消息里的 peer_vid；新单聊=联系人 vid。无历史会话也能发起（自动建新会话）"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text",
+      "description": "文本内容（上限 20000 字符）"
+     },
+     "conv_type": {
+      "type": "integer",
+      "title": "Conv Type",
+      "description": "0=单聊 / 1=群聊；不传=按已知会话自动判定（默认单聊）"
+     },
      "at": {
       "items": {},
       "type": "array",
-      "title": "At"
+      "title": "At",
+      "description": "群 @提及（仅群聊）：[[\"成员id\",\"显示名\"],…]，成员id 取「群成员」接口的 member_vid。显示名和正文都不用带 @ 前缀（@ 是独立结构段，分隔空格自动补）"
      },
      "quote_msgid": {
       "type": "integer",
-      "title": "Quote Msgid"
+      "title": "Quote Msgid",
+      "description": "引用发送：被引用消息的 msgid（须是本号消息流内已落库、带 token 的消息，否则 400）"
      }
     },
     "type": "object",
@@ -1018,7 +1318,71 @@
      "peer_vid",
      "text"
     ],
-    "title": "SendReq"
+    "title": "SendReq",
+    "examples": [
+     {
+      "peer_vid": "1688000000000003",
+      "text": "好的"
+     },
+     {
+      "conv_type": 1,
+      "peer_vid": "1078000000000001",
+      "quote_msgid": 1000370,
+      "text": "周一前给你"
+     },
+     {
+      "at": [
+       [
+        "1688000000000003",
+        "李四"
+       ]
+      ],
+      "conv_type": 1,
+      "peer_vid": "1078000000000001",
+      "text": "收到请回复"
+     },
+     {
+      "at": [
+       [
+        "1688000000000003",
+        "李四"
+       ]
+      ],
+      "conv_type": 1,
+      "peer_vid": "1078000000000001",
+      "quote_msgid": 1000370,
+      "text": "同问"
+     }
+    ]
+   },
+   "SendVoiceReq": {
+    "properties": {
+     "peer_vid": {
+      "type": "string",
+      "title": "Peer Vid"
+     },
+     "voice_b64": {
+      "type": "string",
+      "title": "Voice B64"
+     },
+     "voice_hex": {
+      "type": "string",
+      "title": "Voice Hex"
+     },
+     "conv_type": {
+      "type": "integer",
+      "title": "Conv Type"
+     },
+     "touser": {
+      "type": "string",
+      "title": "Touser"
+     }
+    },
+    "type": "object",
+    "required": [
+     "peer_vid"
+    ],
+    "title": "SendVoiceReq"
    },
    "UserReq": {
     "properties": {
@@ -1092,6 +1456,5 @@
     "title": "VerifyReq"
    }
   }
- },
- "servers": []
+ }
 }
