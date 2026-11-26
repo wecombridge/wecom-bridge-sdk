@@ -52,3 +52,8 @@ curl -s "$BASE_URL/api/accounts/{vid}/outbox/{outbox_id}" -H "X-API-Key: $API_KE
 echo
 echo "== 会话列表 =="
 curl -s "$BASE_URL/api/accounts/{vid}/conversations" -H "X-API-Key: $API_KEY"
+
+# 上传 PDF。将 ACCOUNT_ID 和 PEER_ID 替换成账号和会话 ID 后执行。
+# curl --fail-with-body "$BASE_URL/api/accounts/$ACCOUNT_ID/send_file_stream?peer_vid=$PEER_ID&filename=document.pdf" \
+#   -H "X-API-Key: $API_KEY" -H "Content-Type: application/octet-stream" \
+#   --data-binary @document.pdf

@@ -1126,6 +1126,472 @@
      }
     }
    }
+  },
+  "/api/accounts/{vid}/send_file": {
+   "post": {
+    "tags": [
+     "消息"
+    ],
+    "summary": "发送文件",
+    "description": "文件最高 200,000,000 字节。超过 8 MiB 需要账号和会话支持大文件发送，发送前可查询实际限额。",
+    "operationId": "send_file",
+    "parameters": [
+     {
+      "name": "vid",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "in": "path"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "peer_vid": {
+          "type": "string"
+         },
+         "filename": {
+          "type": "string"
+         },
+         "file_b64": {
+          "type": "string",
+          "format": "byte"
+         },
+         "file_hex": {
+          "type": "string"
+         },
+         "conv_type": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ]
+         }
+        },
+        "required": [
+         "peer_vid",
+         "filename"
+        ],
+        "oneOf": [
+         {
+          "required": [
+           "file_b64"
+          ]
+         },
+         {
+          "required": [
+           "file_hex"
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "已加入发送队列；用 outbox_id 查询最终状态。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "outbox_id": {
+           "type": "integer"
+          },
+          "status": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "内容、会话或媒体参数无效"
+     },
+     "404": {
+      "description": "账号不存在"
+     },
+     "409": {
+      "description": "账号或上传服务尚不可用"
+     },
+     "413": {
+      "description": "超过适用大小上限"
+     },
+     "422": {
+      "description": "请求参数校验失败"
+     }
+    },
+    "security": [
+     {
+      "AccountApiKey": []
+     }
+    ]
+   }
+  },
+  "/api/accounts/{vid}/send_file_stream": {
+   "post": {
+    "tags": [
+     "消息"
+    ],
+    "summary": "流式发送文件",
+    "description": "文件最高 200,000,000 字节。超过 8 MiB 需要账号和会话支持大文件发送，发送前可查询实际限额。",
+    "operationId": "send_file_stream",
+    "parameters": [
+     {
+      "name": "vid",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "in": "path"
+     },
+     {
+      "name": "peer_vid",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "filename",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "conv_type",
+      "schema": {
+       "type": "integer"
+      },
+      "required": false,
+      "in": "query"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/octet-stream": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "已加入发送队列；用 outbox_id 查询最终状态。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "outbox_id": {
+           "type": "integer"
+          },
+          "status": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "内容、会话或媒体参数无效"
+     },
+     "404": {
+      "description": "账号不存在"
+     },
+     "409": {
+      "description": "账号或上传服务尚不可用"
+     },
+     "413": {
+      "description": "超过适用大小上限"
+     },
+     "422": {
+      "description": "请求参数校验失败"
+     },
+     "415": {
+      "description": "应使用 application/octet-stream"
+     }
+    },
+    "security": [
+     {
+      "AccountApiKey": []
+     }
+    ]
+   }
+  },
+  "/api/accounts/{vid}/send_video": {
+   "post": {
+    "tags": [
+     "消息"
+    ],
+    "summary": "发送视频",
+    "description": "源视频和转码成品各限 200,000,000 字节。服务端按成品大小与账号配置自动选择上传方式。源视频超限返回 413，转码失败或成品超过产品上限返回 400。",
+    "operationId": "send_video",
+    "parameters": [
+     {
+      "name": "vid",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "in": "path"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "peer_vid": {
+          "type": "string"
+         },
+         "video_b64": {
+          "type": "string",
+          "format": "byte"
+         },
+         "video_hex": {
+          "type": "string"
+         },
+         "conv_type": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ]
+         },
+         "copy_prepared": {
+          "type": "boolean",
+          "default": false,
+          "description": "保留已准备的视频，适用于普通上传。"
+         }
+        },
+        "required": [
+         "peer_vid"
+        ],
+        "oneOf": [
+         {
+          "required": [
+           "video_b64"
+          ]
+         },
+         {
+          "required": [
+           "video_hex"
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "已加入发送队列；用 outbox_id 查询最终状态。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "outbox_id": {
+           "type": "integer"
+          },
+          "status": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "内容、会话或媒体参数无效"
+     },
+     "404": {
+      "description": "账号不存在"
+     },
+     "409": {
+      "description": "账号或上传服务尚不可用"
+     },
+     "413": {
+      "description": "超过适用大小上限"
+     },
+     "422": {
+      "description": "请求参数校验失败"
+     }
+    },
+    "security": [
+     {
+      "AccountApiKey": []
+     }
+    ]
+   }
+  },
+  "/api/accounts/{vid}/send_video_stream": {
+   "post": {
+    "tags": [
+     "消息"
+    ],
+    "summary": "流式发送视频",
+    "description": "源视频和转码成品各限 200,000,000 字节。服务端按成品大小与账号配置自动选择上传方式。源视频超限返回 413，转码失败或成品超过产品上限返回 400。",
+    "operationId": "send_video_stream",
+    "parameters": [
+     {
+      "name": "vid",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "in": "path"
+     },
+     {
+      "name": "peer_vid",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "in": "query"
+     },
+     {
+      "name": "conv_type",
+      "schema": {
+       "type": "integer"
+      },
+      "required": false,
+      "in": "query"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/octet-stream": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "已加入发送队列；用 outbox_id 查询最终状态。",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "outbox_id": {
+           "type": "integer"
+          },
+          "status": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "内容、会话或媒体参数无效"
+     },
+     "404": {
+      "description": "账号不存在"
+     },
+     "409": {
+      "description": "账号或上传服务尚不可用"
+     },
+     "413": {
+      "description": "超过适用大小上限"
+     },
+     "422": {
+      "description": "请求参数校验失败"
+     },
+     "415": {
+      "description": "应使用 application/octet-stream"
+     }
+    },
+    "security": [
+     {
+      "AccountApiKey": []
+     }
+    ]
+   }
+  },
+  "/api/attachment-send-limits": {
+   "get": {
+    "tags": [
+     "消息"
+    ],
+    "summary": "查询附件发送上限",
+    "description": "单位为字节。同时传入 vid 和 peer 查询目标文件限额；video 为源视频上限。",
+    "operationId": "attachment_send_limits",
+    "parameters": [
+     {
+      "name": "vid",
+      "schema": {
+       "type": "string"
+      },
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "peer",
+      "schema": {
+       "type": "string"
+      },
+      "required": false,
+      "in": "query"
+     },
+     {
+      "name": "stream",
+      "schema": {
+       "type": "boolean"
+      },
+      "required": false,
+      "in": "query"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "当前实例支持的附件类型及限额",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "integer"
+          },
+          "video": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "AccountApiKey": []
+     }
+    ]
+   }
   }
  },
  "components": {
@@ -1321,37 +1787,8 @@
     "title": "SendReq",
     "examples": [
      {
-      "peer_vid": "1688000000000003",
-      "text": "好的"
-     },
-     {
-      "conv_type": 1,
-      "peer_vid": "1078000000000001",
-      "quote_msgid": 1000370,
-      "text": "周一前给你"
-     },
-     {
-      "at": [
-       [
-        "1688000000000003",
-        "李四"
-       ]
-      ],
-      "conv_type": 1,
-      "peer_vid": "1078000000000001",
-      "text": "收到请回复"
-     },
-     {
-      "at": [
-       [
-        "1688000000000003",
-        "李四"
-       ]
-      ],
-      "conv_type": 1,
-      "peer_vid": "1078000000000001",
-      "quote_msgid": 1000370,
-      "text": "同问"
+      "peer_vid": "123",
+      "text": "示例消息"
      }
     ]
    },
@@ -1454,6 +1891,13 @@
      "code"
     ],
     "title": "VerifyReq"
+   }
+  },
+  "securitySchemes": {
+   "AccountApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
    }
   }
  }

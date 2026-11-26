@@ -63,6 +63,19 @@ def send_voice(vid, peer_vid, wav_path):
     return r.json()
 
 
+def send_video_file(vid, peer_vid, path):
+    """上传视频并返回队列记录，可用 send_result 查询最终状态。"""
+    with open(path, "rb") as video:
+        response = requests.post(
+            f"{BASE_URL}/api/accounts/{vid}/send_video_stream",
+            params={"peer_vid": str(peer_vid)},
+            headers={**HEADERS, "Content-Type": "application/octet-stream"},
+            data=video, timeout=(10, 600),
+        )
+    response.raise_for_status()
+    return response.json()
+
+
 def send_result(vid, outbox_id, timeout=10):
     """轮询发送结果，直到 sent（带 server_msgid）/ failed（带 error）或超时。"""
     deadline = time.time() + timeout
@@ -118,4 +131,6 @@ if __name__ == "__main__":
     #
     # print("== 发语音 / 发图片 ==")
     # print(send_voice("你的vid", "对端vid", "voice.wav"))
+    # queued = send_video_file("账号ID", "会话ID", "video.mp4")
+    # print(send_result("账号ID", queued["outbox_id"], timeout=600))
     # print(send_image("你的vid", "对端vid", "photo.jpg"))
