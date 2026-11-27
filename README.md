@@ -75,10 +75,6 @@ resp = requests.post(f"{API}/api/accounts/{vid}/send",
 print(resp.json())
 ```
 
-文件最高 200 MB（200,000,000 字节），可按账号和目标会话查询实际限额。视频源文件和转码成品各限 200 MB。已有 Base64 数据可走 JSON 接口；磁盘文件建议用流式接口直接上传。返回的 `outbox_id` 用于查询发送结果。
-
-完整示例见 [examples/](examples/)，接口定义见 [docs/openapi.json](docs/openapi.json)。
-
 ## 📚 文档
 
 - [在线 API 文档](https://wecombridge.com/api/)（完整 REST 接口参考）
